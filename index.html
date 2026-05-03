@@ -6,13 +6,234 @@
   <title>Torneo de Cervezas</title>
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Estilos personalizados -->
-  <link rel="stylesheet" href="styles.css">
+
+  <!-- ============================================================
+       ESTILOS CSS
+       ============================================================ -->
+  <style>
+    :root {
+      --bg-dark: #0a0e17;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2744;
+      --blue-primary: #1e3a5f;
+      --blue-light: #2563eb;
+      --blue-glow: #3b82f6;
+      --blue-accent: #60a5fa;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --text-light: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #1e3a5f;
+      --success-green: #22c55e;
+      --danger-red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    .bg-navy {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%) !important;
+      border-bottom: 2px solid var(--blue-light);
+    }
+    .navbar-brand { font-weight: 700; font-size: 1.25rem; }
+    .brand-icon { margin-right: 0.5rem; }
+    .icon-reset { margin-right: 0.25rem; }
+
+    .text-info-light { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* FASE / PHASE INDICATOR */
+    .phase-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--blue-light), var(--blue-glow));
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ENFRENTAMIENTOS */
+    .round-section { margin-bottom: 2rem; }
+    .round-header {
+      background: linear-gradient(90deg, var(--blue-primary), transparent);
+      padding: 0.5rem 1rem;
+      border-left: 4px solid var(--blue-light);
+      border-radius: 0 0.375rem 0.375rem 0;
+      margin-bottom: 1rem;
+    }
+    .round-header h3 {
+      color: var(--blue-accent);
+      font-size: 1.1rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .match-grid {
+      display: grid;
+      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+
+    .match-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .match-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+    .match-card.completed { border-color: var(--success-green); opacity: 0.7; }
+    .match-card.active {
+      border-color: var(--blue-glow);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .match-number {
+      background: var(--blue-primary);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .beer-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+    .beer-option:hover:not(.disabled):not(.winner) {
+      background-color: var(--bg-card-hover);
+      color: var(--blue-accent);
+    }
+    .beer-option.disabled { cursor: default; opacity: 0.4; }
+    .beer-option.winner {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.15), transparent);
+      color: var(--success-green);
+      font-weight: 600;
+    }
+    .beer-option.winner::after {
+      content: '\2713';
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .beer-divider { height: 1px; background: var(--border-color); }
+
+    /* FASE FINAL - SELECCIÓN ENTRE 3 */
+    .final-three-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .final-three-card {
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 0.75rem;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .final-three-card:hover:not(.eliminated) {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.3);
+      border-color: var(--gold-dark);
+    }
+    .final-three-card .beer-emoji {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    .final-three-card .beer-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-light);
+      display: block;
+    }
+    .final-three-card .status-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 0.5rem;
+    }
+    .final-three-card.eliminated {
+      opacity: 0.3;
+      cursor: default;
+      border-color: var(--danger-red);
+      text-decoration: line-through;
+    }
+    .final-three-card.champion {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(217, 119, 6, 0.1));
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.3);
+      transform: scale(1.05);
+    }
+    .final-three-card.champion .beer-emoji { font-size: 3.5rem; }
+    .final-three-card.champion .beer-name { color: var(--gold); font-size: 1.3rem; }
+
+    /* TARJETA DEL GANADOR */
+    .winner-card {
+      background: linear-gradient(135deg, var(--bg-card) 0%, var(--blue-primary) 100%);
+      border: 2px solid var(--gold);
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.2);
+    }
+    .winner-text {
+      color: var(--gold);
+      font-size: 2rem;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+
+    /* HISTORIAL DE FASES COMPLETADAS */
+    .history-section {
+      opacity: 0.45;
+      transition: opacity 0.3s;
+    }
+    .history-section:hover { opacity: 0.8; }
+
+    /* RESPONSIVE */
+    @media (max-width: 576px) {
+      .navbar-brand { font-size: 1rem; }
+      .match-grid { grid-template-columns: 1fr; }
+      .winner-text { font-size: 1.5rem; }
+      .round-header h3 { font-size: 1rem; }
+      .final-three-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 768px) { .match-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 992px) { .match-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1200px) { .match-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
 </head>
 <body>
 
   <!-- Barra de navegación -->
-  <nav class="navbar navbar-dark bg-navy">
+  <nav class="navbar navbar-dark bg-navy sticky-top">
     <div class="container">
       <span class="navbar-brand mb-0 h1">
         <span class="brand-icon">&#x1F37A;</span> Torneo de Cervezas
@@ -26,16 +247,15 @@
   <!-- Contenedor principal -->
   <main class="container py-4">
 
-    <!-- Estado del torneo -->
-    <section id="tournament-status" class="mb-4 text-center">
-      <h2 id="round-title" class="text-light mb-2"></h2>
-      <p id="round-info" class="text-info-light mb-0"></p>
+    <!-- Indicador de fase actual -->
+    <section id="phase-indicator" class="mb-4 text-center">
+      <div id="phase-badge" class="phase-badge"></div>
+      <h2 id="phase-title" class="text-light mb-2"></h2>
+      <p id="phase-info" class="text-info-light mb-0"></p>
     </section>
 
     <!-- Área de enfrentamientos -->
-    <section id="bracket-area" class="mb-4">
-      <!-- Los enfrentamientos se generan dinámicamente -->
-    </section>
+    <section id="bracket-area" class="mb-4"></section>
 
     <!-- Sección del ganador (oculta inicialmente) -->
     <section id="winner-section" class="text-center d-none">
@@ -72,7 +292,435 @@
 
   <!-- Bootstrap JS Bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Lógica de la aplicación -->
-  <script src="script.js"></script>
+
+  <!-- ============================================================
+       LÓGICA JAVASCRIPT
+       ============================================================ -->
+  <script>
+    /**
+     * ============================================================
+     * ARREGLO DE CERVEZAS
+     * PEGA AQUÍ TU ARREGLO DE CERVEZAS (deben ser 22)
+     * ============================================================
+     */
+    const cervezas = [
+      "Quilmes",
+      "Brahma",
+      "Schneider",
+      "Andes Rubia",
+      "Andes Roja",
+      "Patagonia Amber Lager",
+      "Patagonia Vera IPA",
+      "Grolsch",
+      "Warsteiner",
+      "Amstel Lager",
+      "Imperial Lager",
+      "Imperial IPA",
+      "Córdoba",
+      "Salta rubia",
+      "Corona",
+      "Blue Moon",
+      "Heineken",
+      "Michelob Ultra",
+      "Miller",
+      "Stella Artois",
+      "No Se 1",
+      "No Se 2"
+    ];
+
+    // ============================================================
+    // CONSTANTES Y STORAGE
+    // ============================================================
+    const STORAGE_KEY = "torneo_cervezas_v2_state";
+
+    // ============================================================
+    // UTILIDADES
+    // ============================================================
+
+    /** Mezcla un arreglo con el algoritmo Fisher-Yates */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /**
+     * Genera enfrentamientos 1v1 a partir de una lista.
+     * Si la cantidad es impar, el último elemento es el "bye" (pase directo).
+     */
+    function buildMatches(list) {
+      const matches = [];
+      let bye = null;
+      const count = list.length;
+      const pairs = Math.floor(count / 2);
+
+      if (count % 2 !== 0) bye = list[count - 1];
+
+      for (let i = 0; i < pairs; i++) {
+        matches.push({
+          beer1: list[i * 2],
+          beer2: list[i * 2 + 1],
+          winner: null
+        });
+      }
+
+      return { matches, bye };
+    }
+
+    /** Extrae los ganadores de una lista de enfrentamientos */
+    function extractWinners(matches) {
+      return matches.map(m => m.winner).filter(w => w !== null);
+    }
+
+    // ============================================================
+    // GENERACIÓN DEL TORNEO (ESTADO INICIAL)
+    // ============================================================
+
+    /**
+     * FASE 1: 22 cervezas -> 11 cruces 1v1
+     * FASE 2: 11 ganadores -> 5 cruces 1v1 + 1 bye (pase directo aleatorio)
+     * FASE 3: 5 ganadores + 1 bye -> 3 cruces 1v1
+     * FASE 4: 3 ganadores -> selección libre hasta 1 campeón
+     */
+    function createTournamentState(beers) {
+      const shuffled = shuffleArray(beers);
+      const phase1 = buildMatches(shuffled);
+
+      return {
+        phase: 1,
+        phases: {
+          phase1: { name: "Primera Fase", matches: phase1.matches, completed: false },
+          phase2: null,
+          phase3: null,
+          phase4: null
+        },
+        finished: false,
+        winner: null,
+        phase2Bye: null,
+        phase4Contenders: [],
+        phase4Eliminated: [],
+        phase4Champion: null
+      };
+    }
+
+    // ============================================================
+    // GESTIÓN DE ESTADO (localStorage)
+    // ============================================================
+    function saveState(state) { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function loadState() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : null;
+    }
+    function clearState() { localStorage.removeItem(STORAGE_KEY); }
+
+    // ============================================================
+    // RENDERIZADO
+    // ============================================================
+
+    function render(state) {
+      const badge = document.getElementById("phase-badge");
+      const title = document.getElementById("phase-title");
+      const info = document.getElementById("phase-info");
+      const area = document.getElementById("bracket-area");
+      const winnerSection = document.getElementById("winner-section");
+      const winnerName = document.getElementById("winner-name");
+
+      if (state.finished) {
+        badge.textContent = "";
+        title.textContent = "";
+        info.textContent = "";
+        area.innerHTML = "";
+        winnerSection.classList.remove("d-none");
+        winnerName.textContent = state.winner;
+        return;
+      }
+
+      winnerSection.classList.add("d-none");
+      area.innerHTML = "";
+
+      // Historial de fases completadas
+      renderCompletedPhases(state, area);
+
+      // Fase activa
+      switch (state.phase) {
+        case 1:
+          renderPhaseMatches(state, area, "phase1", "Primera Fase", 11, true);
+          badge.textContent = "Fase 1 de 4";
+          title.textContent = "Primera Fase";
+          info.textContent = "11 cruces · Elige un ganador en cada enfrentamiento";
+          break;
+        case 2:
+          renderPhaseMatches(state, area, "phase2", "Segunda Fase", 5, true);
+          badge.textContent = "Fase 2 de 4";
+          title.textContent = "Segunda Fase";
+          info.textContent = "5 cruces + 1 pase directo · Elige un ganador en cada enfrentamiento";
+          if (state.phase2Bye) {
+            const byeAlert = document.createElement("div");
+            byeAlert.className = "alert alert-info bg-dark border-info text-info mt-2";
+            byeAlert.textContent = `Pase directo: ${state.phase2Bye} avanza automáticamente`;
+            area.prepend(byeAlert);
+          }
+          break;
+        case 3:
+          renderPhaseMatches(state, area, "phase3", "Fase Final", 3, true);
+          badge.textContent = "Fase 3 de 4";
+          title.textContent = "Fase Final";
+          info.textContent = "3 cruces · Elige un ganador en cada enfrentamiento";
+          break;
+        case 4:
+          renderPhase4(state, area);
+          badge.textContent = "Fase 4 de 4 · Definición";
+          title.textContent = "¡Definición Final!";
+          info.textContent = "Elige entre las 3 cervezas restantes. Haz clic en las que deseas eliminar hasta que quede solo el campeón.";
+          break;
+      }
+    }
+
+    /** Renderiza las fases ya completadas como historial */
+    function renderCompletedPhases(state, container) {
+      for (let p = 1; p < state.phase; p++) {
+        const phaseKey = `phase${p}`;
+        const phaseData = state.phases[phaseKey];
+        if (!phaseData) continue;
+
+        const section = document.createElement("div");
+        section.className = "round-section history-section";
+
+        const header = document.createElement("div");
+        header.className = "round-header";
+        header.innerHTML = `<h3>${phaseData.name} (completada)</h3>`;
+        section.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = "match-grid";
+        phaseData.matches.forEach((match, idx) => {
+          grid.appendChild(createMatchCard(match, idx, true));
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      }
+    }
+
+    /** Renderiza una fase con enfrentamientos 1v1 */
+    function renderPhaseMatches(state, container, phaseKey, phaseName, matchCount, isActive) {
+      const phaseData = state.phases[phaseKey];
+      if (!phaseData) return;
+
+      const section = document.createElement("div");
+      section.className = "round-section";
+
+      const header = document.createElement("div");
+      header.className = "round-header";
+      header.innerHTML = `<h3>${phaseName} (${matchCount} cruces)</h3>`;
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "match-grid";
+
+      phaseData.matches.forEach((match, idx) => {
+        const completed = match.winner !== null;
+        const card = createMatchCard(match, idx, completed);
+
+        if (!completed && isActive) {
+          card.querySelectorAll(".beer-option:not(.disabled):not(.winner)").forEach(btn => {
+            btn.addEventListener("click", () => {
+              selectWinner(state, phaseKey, idx, btn.textContent.trim());
+            });
+          });
+        }
+
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      container.appendChild(section);
+    }
+
+    /** Crea una tarjeta HTML para un enfrentamiento */
+    function createMatchCard(match, index, isCompleted) {
+      const card = document.createElement("div");
+      card.className = "match-card";
+      card.classList.add(isCompleted || match.winner ? "completed" : "active");
+
+      const numDiv = document.createElement("div");
+      numDiv.className = "match-number";
+      numDiv.textContent = `Cruce ${index + 1}`;
+      card.appendChild(numDiv);
+
+      // Cerveza 1
+      const btn1 = document.createElement("button");
+      btn1.className = "beer-option";
+      btn1.textContent = match.beer1;
+      if (match.winner) btn1.classList.add(match.winner === match.beer1 ? "winner" : "disabled");
+      card.appendChild(btn1);
+
+      // Cerveza 2 o BYE
+      if (match.beer2) {
+        const div = document.createElement("div");
+        div.className = "beer-divider";
+        card.appendChild(div);
+
+        const btn2 = document.createElement("button");
+        btn2.className = "beer-option";
+        btn2.textContent = match.beer2;
+        if (match.winner) btn2.classList.add(match.winner === match.beer2 ? "winner" : "disabled");
+        card.appendChild(btn2);
+      } else {
+        const byeDiv = document.createElement("div");
+        byeDiv.className = "beer-option beer-option-disabled";
+        byeDiv.style.cssText = "cursor:default;opacity:0.5;font-style:italic;";
+        byeDiv.textContent = "(Pase directo)";
+        card.appendChild(byeDiv);
+      }
+
+      return card;
+    }
+
+    /** Renderiza la fase 4: selección entre 3 contendientes */
+    function renderPhase4(state, container) {
+      const section = document.createElement("div");
+      section.className = "round-section text-center";
+
+      const header = document.createElement("div");
+      header.className = "round-header mb-4";
+      header.innerHTML = `<h3>Selección Final — Elige al campeón</h3>`;
+      section.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "final-three-grid";
+
+      state.phase4Contenders.forEach(beer => {
+        const isEliminated = state.phase4Eliminated.includes(beer);
+        const isChampion = state.phase4Champion === beer;
+
+        const card = document.createElement("div");
+        card.className = "final-three-card";
+        if (isEliminated) card.classList.add("eliminated");
+        if (isChampion) card.classList.add("champion");
+
+        card.innerHTML = `
+          <span class="beer-emoji">${isChampion ? '&#x1F3C6;' : '&#x1F37A;'}</span>
+          <span class="beer-name">${beer}</span>
+          <span class="status-label">${isChampion ? '¡CAMPEÓN!' : isEliminated ? 'Eliminada' : 'Toca para eliminar'}</span>
+        `;
+
+        if (!isEliminated && !isChampion) {
+          card.addEventListener("click", () => eliminatePhase4(state, beer));
+        }
+
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      container.appendChild(section);
+    }
+
+    // ============================================================
+    // LÓGICA DEL TORNEO
+    // ============================================================
+
+    function selectWinner(state, phaseKey, matchIndex, beerName) {
+      if (state.finished) return;
+
+      const phaseData = state.phases[phaseKey];
+      const match = phaseData.matches[matchIndex];
+      if (match.winner) return;
+
+      match.winner = beerName;
+
+      const allDone = phaseData.matches.every(m => m.winner !== null);
+      if (allDone) {
+        phaseData.completed = true;
+        advancePhase(state);
+      }
+
+      saveState(state);
+      render(state);
+    }
+
+    function advancePhase(state) {
+      const winners = extractWinners(state.phases[`phase${state.phase}`].matches);
+
+      switch (state.phase) {
+        case 1:
+          state.phase = 2;
+          const shuffledP2 = shuffleArray(winners);
+          const phase2 = buildMatches(shuffledP2);
+          state.phases.phase2 = { name: "Segunda Fase", matches: phase2.matches, completed: false };
+          state.phase2Bye = phase2.bye;
+          break;
+        case 2:
+          state.phase = 3;
+          const phase3Participants = [...winners];
+          if (state.phase2Bye) phase3Participants.push(state.phase2Bye);
+          const shuffledP3 = shuffleArray(phase3Participants);
+          const phase3 = buildMatches(shuffledP3);
+          state.phases.phase3 = { name: "Fase Final", matches: phase3.matches, completed: false };
+          break;
+        case 3:
+          state.phase = 4;
+          state.phase4Contenders = winners;
+          state.phase4Eliminated = [];
+          state.phase4Champion = null;
+          break;
+      }
+    }
+
+    function eliminatePhase4(state, beer) {
+      if (state.finished || state.phase !== 4) return;
+      if (state.phase4Eliminated.includes(beer) || state.phase4Champion === beer) return;
+
+      state.phase4Eliminated.push(beer);
+
+      const remaining = state.phase4Contenders.filter(
+        b => !state.phase4Eliminated.includes(b) && state.phase4Champion !== b
+      );
+
+      if (remaining.length <= 1) {
+        state.phase4Champion = remaining[0] || state.phase4Contenders.find(b => !state.phase4Eliminated.includes(b));
+        state.finished = true;
+        state.winner = state.phase4Champion;
+      }
+
+      saveState(state);
+      render(state);
+    }
+
+    function resetTournament() {
+      clearState();
+      const state = createTournamentState(cervezas);
+      saveState(state);
+      render(state);
+
+      const modalEl = document.getElementById("resetModal");
+      const modal = bootstrap.Modal.getInstance(modalEl);
+      if (modal) modal.hide();
+    }
+
+    // ============================================================
+    // INICIALIZACIÓN
+    // ============================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      let state = loadState();
+      if (!state || !state.phases || !state.phases.phase1) {
+        state = createTournamentState(cervezas);
+        saveState(state);
+      }
+
+      render(state);
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        const modal = new bootstrap.Modal(document.getElementById("resetModal"));
+        modal.show();
+      });
+
+      document.getElementById("btn-confirm-reset").addEventListener("click", resetTournament);
+      document.getElementById("btn-new-tournament").addEventListener("click", resetTournament);
+    });
+  </script>
 </body>
 </html>
